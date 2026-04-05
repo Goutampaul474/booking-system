@@ -1,0 +1,103 @@
+I want to build a simple appointment booking backend in Golang using net/http and MySQL.
+
+Requirements:
+- Coach can set availability (day, start_time, end_time)
+- User can view available 30-minute slots
+- User can book a slot
+- No double booking
+
+Suggest a simple database schema and basic API endpoints.
+
+Reply:
+
+You can design the system with two main tables:
+
+1. availability
+- id (primary key)
+- coach_id
+- day (e.g., Monday)
+- start_time
+- end_time
+
+2. bookings
+- id (primary key)
+- user_id
+- coach_id
+- datetime
+
+API endpoints:
+- POST /coaches/availability → add availability
+- GET /coaches/availability → view availability
+- GET /users/slots → get available slots
+- POST /users/bookings → create booking
+- GET /users/bookings → view user bookings
+
+Keep logic simple and build step by step.
+
+Promt 2:
+
+How do I connect Golang to MySQL using database/sql and environment variables from a .env file?
+
+Reply:
+
+You can use the mysql driver and godotenv package.
+
+Steps:
+1. Install:
+go get github.com/go-sql-driver/mysql
+go get github.com/joho/godotenv
+
+2. Load env variables:
+godotenv.Load()
+
+3. Create DSN:
+dsn := "user:password@tcp(localhost:3306)/dbname"
+
+4. Open connection:
+db, err := sql.Open("mysql", dsn)
+
+5. Check connection:
+err = db.Ping()
+
+Store DB in a global variable for reuse.
+
+Prompt3
+How can I create a simple POST API in Golang to insert coach availability into MySQL?
+
+
+Reply
+You can decode JSON request and insert into DB.
+
+Example:
+var a Availability
+json.NewDecoder(r.Body).Decode(&a)
+
+query := "INSERT INTO availability (coach_id, day, start_time, end_time) VALUES (?, ?, ?, ?)"
+_, err := db.Exec(query, a.CoachID, a.Day, a.StartTime, a.EndTime)
+
+Return success response as JSON.
+
+
+Prompt 4
+
+How do I generate 30-minute time slots between start_time and end_time in Golang?
+
+Reply:
+
+Use Go's time package.
+
+Parse time:
+st, _ := time.Parse("15:04:05", start)
+et, _ := time.Parse("15:04:05", end)
+
+Loop:
+for st.Before(et) {
+    slots = append(slots, st.Format("15:04:05"))
+    st = st.Add(30 * time.Minute)
+}
+
+Promt 5:
+create readme .md
+
+Note:
+AI was used only for guidance on database connection, slot generation logic, and basic SQL queries. The overall system design, API implementation, and project structure were implemented independently.
